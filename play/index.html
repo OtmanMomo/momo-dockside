@@ -254,10 +254,10 @@ function startRound(){
 function say(t,dur){G.msg=t;G.msgT=dur;}
 var MEME={
  win:{
-  normal :{ar:'مرحبا بيك', en:'merhba', snd:'meme_sfx_win', voice:'meme_win'},
+  normal :{ar:'مراحبا بيك', en:'merhba', snd:'meme_sfx_win', voice:'meme_win'},
   perfect:{ar:'آيه آيه آيه', en:'ayeh ayeh', snd:'meme_sfx_win_perfect', voice:'meme_perfect'},
   sliver :{ar:'سمع لي، ربحت', en:'l smhly', snd:'meme_sfx_win_sliver', voice:'meme_sliver'},
-  timeout:{ar:'مرحبا بيك', en:'merhba', snd:'meme_sfx_win_timeout', voice:'meme_win'}
+  timeout:{ar:'مراحبا بيك', en:'merhba', snd:'meme_sfx_win_timeout', voice:'meme_win'}
  },
  lose:{
   normal :{ar:'فحشومة عليكم', en:'7choma 3likom', snd:'meme_sfx_lose', voice:'meme_lose'},
@@ -265,16 +265,15 @@ var MEME={
   timeout:{ar:'بقافية الحال', en:'b9afiya lhal', snd:'meme_sfx_lose_timeout', voice:'meme_lose_timeout'}
  }
 };
+var MEME_ORDER={win:['normal','perfect','sliver'],lose:['nohit','timeout','normal']};
+var lastMeme={win:null,lose:null};
 function pickMeme(win){
-  if(win){
-    if(STATS.byTime)return 'timeout';
-    if(STATS.taken<=0)return 'perfect';
-    if(p1&&p1.hp<=14)return 'sliver';
-    return 'normal';
-  }
-  if(STATS.byTime)return 'timeout';
-  if(STATS.dealt<=0)return 'nohit';
-  return 'normal';
+  var side=win?'win':'lose',order=MEME_ORDER[side],pool=[],i;
+  for(i=0;i<order.length;i++){if(order[i]!==lastMeme[side])pool.push(order[i]);}
+  if(!pool.length)pool=order.slice();
+  var k=pool[Math.floor(Math.random()*pool.length)];
+  lastMeme[side]=k;
+  return k;
 }
 function memeSound(win,v){
   var m=MEME[win?'win':'lose'][v]; if(!m)return;
